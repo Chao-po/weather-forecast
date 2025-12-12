@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxSite Weather</title>
+    <!-- Elegant fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /*
+         * Global design tokens. Adjust these variables to tweak
+         * the overall look and feel without touching the rest of the CSS.
+         */
+        :root {
+            --primary-bg: #0c0f14;
+            --secondary-bg: #1b2330;
+            --accent-color: #d4af37;
+            --accent-light: #f7ce6c;
+            --text-color: #e2e8f0;
+            --muted-color: #a0aec0;
+            --heading-font: 'Playfair Display', serif;
+            --body-font: 'Poppins', sans-serif;
+        }
+
+        /* Reset and base typography */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: var(--body-font);
+            background: var(--primary-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        a:hover {
+            color: var(--accent-light);
+        }
+
+        /* Navigation bar */
+        nav {
+            position: sticky;
+            top: 0;
+            background: var(--primary-bg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 1000;
+        }
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+        nav .logo {
+            font-family: var(--heading-font);
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+        }
+        nav ul li {
+            position: relative;
+        }
+        nav ul li a {
+            font-weight: 500;
+        }
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -0.3rem;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+        nav select {
+            background: var(--secondary-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-color);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        /* Hero section */
+        .hero {
+            padding: 5rem 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero h1 {
+            font-family: var(--heading-font);
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            max-width: 700px;
+            font-size: 1.1rem;
+            color: var(--muted-color);
+            margin-bottom: 2rem;
+        }
+        .hero .btn {
+            background: var(--accent-color);
+            color: var(--primary-bg);
+            padding: 0.8rem 1.8rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        .hero .btn:hover {
+            background: var(--accent-light);
+            transform: translateY(-3px);
+        }
+
+        /* Section base styling */
+        section {
+            padding: 4rem 2rem;
+        }
+        section h2 {
+            text-align: center;
+            font-family: var(--heading-font);
+            color: var(--accent-color);
+            font-size: 2.3rem;
+            margin-bottom: 0.5rem;
+        }
+        section p.subtitle {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            color: var(--muted-color);
+            font-size: 1rem;
+        }
+
+        /* Services section */
+        .services {
+            background: var(--secondary-bg);
+        }
+        .services .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .service-card {
+            background: var(--primary-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        .service-card svg {
+            width: 48px;
+            height: 48px;
+            fill: var(--accent-color);
+            margin-bottom: 0.8rem;
+        }
+        .service-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.4rem;
+        }
+        .service-card p {
+            font-size: 0.9rem;
+            color: var(--muted-color);
+        }
+
+        /* About section */
+        .about {
+            background: var(--primary-bg);
+        }
+        .about .content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .about .content p {
+            font-size: 1rem;
+            color: var(--muted-color);
+            margin-bottom: 1rem;
+        }
+
+        /* Weather section */
+        .weather {
+            background: var(--secondary-bg);
+        }
+        .weather-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .weather-card {
+            background: var(--primary-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        .weather-card.current {
+            background: var(--accent-color);
+            color: var(--primary-bg);
+        }
+        .weather-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .weather-card .period {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .weather-card .temp-range {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+        .weather-card .rain {
+            font-size: 0.9rem;
+            color: var(--muted-color);
+        }
+        .weather-card .condition {
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: var(--primary-bg);
+            color: var(--muted-color);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive tweaks */
+        @media (max-width: 600px) {
+            nav .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero {
+                padding: 3rem 1rem;
+            }
+            section {
+                padding: 3rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation with language selector -->
+    <nav>
+        <div class="container">
+            <div class="logo">LuxSite</div>
+            <ul>
+                <li><a id="nav-home" href="#home">Home</a></li>
+                <li><a id="nav-services" href="#services">Services</a></li>
+                <li><a id="nav-weather" href="#weather">Weather</a></li>
+                <li><a id="nav-about" href="#about">About</a></li>
+            </ul>
+            <select id="language-select" aria-label="Select language">
+                <option value="en" selected>English</option>
+                <option value="zh">中文</option>
+            </select>
+        </div>
+    </nav>
+
+    <!-- Hero section -->
+    <section class="hero" id="home">
+        <h1 id="hero-title">Experience Luxury</h1>
+        <p id="hero-subtitle">Where elegance meets innovation. Discover our world of refined services tailored for you.</p>
+        <a href="#services" id="hero-button" class="btn">Discover</a>
+    </section>
+
+    <!-- Services section -->
+    <section class="services" id="services">
+        <h2 id="services-heading">Our Services</h2>
+        <p id="services-subtitle" class="subtitle">Indulge in curated experiences crafted for those who appreciate the finest.</p>
+        <div class="cards">
+            <div class="service-card">
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 2L2 20l30 42 30-42L32 2zm0 6.9L54.1 20 32 45.7 9.9 20 32 8.9zM14.9 24L32 48.6 49.1 24H14.9z"/></svg>
+                <h3 id="service1-title">Bespoke Design</h3>
+                <p id="service1-desc">Tailor-made creations that reflect your individuality and taste.</p>
+            </div>
+            <div class="service-card">
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M8 46l8-28 16 20L48 18l8 28H8zm0 4h48v6H8v-6z"/></svg>
+                <h3 id="service2-title">Exclusive Access</h3>
+                <p id="service2-desc">From private events to hidden gems, gain entry to a world unseen.</p>
+            </div>
+            <div class="service-card">
+                <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 2l9.9 19.9L64 24l-16 15.6 3.8 22.4L32 50l-19.8 11.9L16 39.6 0 24l22.1-2.1L32 2z"/></svg>
+                <h3 id="service3-title">Premium Care</h3>
+                <p id="service3-desc">Our dedicated team ensures your experience is seamless and exceptional.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weather section -->
+    <section class="weather" id="weather">
+        <h2 id="weather-heading">Weather Forecast</h2>
+        <p id="weather-subtitle" class="subtitle">Stay informed with current and upcoming forecasts.</p>
+        <div class="weather-cards" id="weather-cards">
+            <!-- Weather cards will be injected here -->
+        </div>
+    </section>
+
+    <!-- About section -->
+    <section class="about" id="about">
+        <h2 id="about-heading">About Us</h2>
+        <p id="about-subtitle" class="subtitle">Crafting lasting impressions through meticulous attention to detail.</p>
+        <div class="content">
+            <p id="about-text1">LuxSite was founded with a vision to redefine luxury by blending modern elegance with timeless design. Our team curates unique experiences that resonate with discerning individuals.</p>
+            <p id="about-text2">We believe true luxury lies not in ostentation, but in the harmony between aesthetics, quality, and the emotions it evokes. Join us as we continue to shape the future of refined living.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p id="footer-text">&copy; 2025 LuxSite. All rights reserved.</p>
+    </footer>
+
+    <!-- Translation and weather scripts -->
+    <script>
+        // Translation dictionary for UI text. Add additional languages as needed.
+        const translations = {
+            en: {
+                navHome: 'Home',
+                navServices: 'Services',
+                navWeather: 'Weather',
+                navAbout: 'About',
+                heroTitle: 'Experience Luxury',
+                heroSubtitle: 'Where elegance meets innovation. Discover our world of refined services tailored for you.',
+                heroButton: 'Discover',
+                servicesHeading: 'Our Services',
+                servicesSubtitle: 'Indulge in curated experiences crafted for those who appreciate the finest.',
+                service1Title: 'Bespoke Design',
+                service1Desc: 'Tailor-made creations that reflect your individuality and taste.',
+                service2Title: 'Exclusive Access',
+                service2Desc: 'From private events to hidden gems, gain entry to a world unseen.',
+                service3Title: 'Premium Care',
+                service3Desc: 'Our dedicated team ensures your experience is seamless and exceptional.',
+                weatherHeading: 'Weather Forecast',
+                weatherSubtitle: 'Stay informed with current and upcoming forecasts.',
+                aboutHeading: 'About Us',
+                aboutSubtitle: 'Crafting lasting impressions through meticulous attention to detail.',
+                aboutText1: 'LuxSite was founded with a vision to redefine luxury by blending modern elegance with timeless design. Our team curates unique experiences that resonate with discerning individuals.',
+                aboutText2: 'We believe true luxury lies not in ostentation, but in the harmony between aesthetics, quality, and the emotions it evokes. Join us as we continue to shape the future of refined living.',
+                footerText: '\u00A9 2025 LuxSite. All rights reserved.'
+            },
+            zh: {
+                navHome: '首頁',
+                navServices: '服務',
+                navWeather: '天氣',
+                navAbout: '關於我們',
+                heroTitle: '體驗奢華',
+                heroSubtitle: '優雅與創新的完美融合，探索為您量身打造的精緻服務世界。',
+                heroButton: '了解更多',
+                servicesHeading: '我們的服務',
+                servicesSubtitle: '為品味非凡的您量身打造精緻體驗。',
+                service1Title: '專屬設計',
+                service1Desc: '量身打造的作品，彰顯您的獨特品味與風格。',
+                service2Title: '專屬通道',
+                service2Desc: '從私人盛會到隱藏景點，開啟前所未見的世界。',
+                service3Title: '尊貴服務',
+                service3Desc: '專業團隊提供周到服務，讓您的體驗無比完美。',
+                weatherHeading: '天氣預報',
+                weatherSubtitle: '掌握當前與即將來臨的天氣資訊。',
+                aboutHeading: '關於我們',
+                aboutSubtitle: '用心雕琢每個細節，締造永恆回憶。',
+                aboutText1: 'LuxSite 的成立旨在重新詮釋奢華，結合現代優雅與永恆設計。我們的團隊為目光獨到的人士策劃獨特體驗。',
+                aboutText2: '我們相信真正的奢華不在於浮華，而在於美學、品質和情感的和諧。歡迎您與我們一起塑造精緻生活的未來。',
+                footerText: '\u00A9 2025 LuxSite。版權所有。'
+            }
+        };
+
+        // Mapping for weather conditions to emoji icons. Feel free to extend this list.
+        const iconMap = {
+            '晴時多雲': '⛅',
+            '多雲時晴': '🌤️',
+            '陰天': '☁️',
+            '晴天': '☀️',
+            '雷雨': '⛈️',
+            '雨天': '🌧️',
+            '陰短暫雨': '🌦️'
+        };
+
+        /**
+         * Update all textual content according to the selected language.
+         * @param {string} lang - Language code (e.g., 'en' or 'zh').
+         */
+        function updateLanguage(lang) {
+            const t = translations[lang];
+            // Navigation
+            document.getElementById('nav-home').textContent = t.navHome;
+            document.getElementById('nav-services').textContent = t.navServices;
+            document.getElementById('nav-weather').textContent = t.navWeather;
+            document.getElementById('nav-about').textContent = t.navAbout;
+            // Hero
+            document.getElementById('hero-title').textContent = t.heroTitle;
+            document.getElementById('hero-subtitle').textContent = t.heroSubtitle;
+            document.getElementById('hero-button').textContent = t.heroButton;
+            // Services
+            document.getElementById('services-heading').textContent = t.servicesHeading;
+            document.getElementById('services-subtitle').textContent = t.servicesSubtitle;
+            document.getElementById('service1-title').textContent = t.service1Title;
+            document.getElementById('service1-desc').textContent = t.service1Desc;
+            document.getElementById('service2-title').textContent = t.service2Title;
+            document.getElementById('service2-desc').textContent = t.service2Desc;
+            document.getElementById('service3-title').textContent = t.service3Title;
+            document.getElementById('service3-desc').textContent = t.service3Desc;
+            // Weather headings
+            document.getElementById('weather-heading').textContent = t.weatherHeading;
+            document.getElementById('weather-subtitle').textContent = t.weatherSubtitle;
+            // About
+            document.getElementById('about-heading').textContent = t.aboutHeading;
+            document.getElementById('about-subtitle').textContent = t.aboutSubtitle;
+            document.getElementById('about-text1').textContent = t.aboutText1;
+            document.getElementById('about-text2').textContent = t.aboutText2;
+            // Footer
+            document.getElementById('footer-text').textContent = t.footerText;
+        }
+
+        /**
+         * Convert forecast start time to a period label based on local time.
+         * @param {string} startTime - The start time from API (YYYY-MM-DD HH:mm:ss).
+         * @returns {string} Human-friendly period name.
+         */
+        function getPeriodLabel(startTime) {
+            const hour = new Date(startTime).getHours();
+            if (hour >= 5 && hour < 12) return 'Morning';
+            if (hour >= 12 && hour < 17) return 'Afternoon';
+            return 'Evening';
+        }
+
+        /**
+         * Render weather cards using fetched forecast data.
+         * Highlights the current period and applies translations if needed.
+         * @param {Array} forecasts - Array of forecast objects from API.
+         */
+        function renderWeather(forecasts) {
+            const container = document.getElementById('weather-cards');
+            container.innerHTML = '';
+            const now = new Date();
+            forecasts.forEach(f => {
+                const start = new Date(f.startTime);
+                const end = new Date(f.endTime);
+                const isCurrent = now >= start && now < end;
+                // Create card
+                const card = document.createElement('div');
+                card.className = 'weather-card' + (isCurrent ? ' current' : '');
+                // Icon
+                const iconEl = document.createElement('div');
+                iconEl.className = 'icon';
+                iconEl.textContent = iconMap[f.weather] || '🌤️';
+                card.appendChild(iconEl);
+                // Period label
+                const periodEl = document.createElement('div');
+                periodEl.className = 'period';
+                periodEl.textContent = getPeriodLabel(f.startTime);
+                card.appendChild(periodEl);
+                // Temperature range
+                const tempEl = document.createElement('div');
+                tempEl.className = 'temp-range';
+                tempEl.textContent = `${f.minTemp} ~ ${f.maxTemp}`;
+                card.appendChild(tempEl);
+                // Rain probability
+                const rainEl = document.createElement('div');
+                rainEl.className = 'rain';
+                rainEl.textContent = `${f.rain}`;
+                card.appendChild(rainEl);
+                // Condition text
+                const condEl = document.createElement('div');
+                condEl.className = 'condition';
+                condEl.textContent = f.weather;
+                card.appendChild(condEl);
+                // Append card
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * Fetch weather data from the API and render the cards.
+         */
+        function loadWeather() {
+            fetch('https://nutc-web-vic-peng.zeabur.app/api/weather/kaohsiung')
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        renderWeather(result.data.forecasts);
+                    } else {
+                        console.error('API did not return success');
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching weather:', err);
+                });
+        }
+
+        // Language selector listener
+        document.getElementById('language-select').addEventListener('change', (e) => {
+            const lang = e.target.value;
+            updateLanguage(lang);
+        });
+
+        // Initialize page with default language and load weather
+        updateLanguage('en');
+        loadWeather();
+    </script>
+</body>
+</html>
